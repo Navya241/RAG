@@ -21,6 +21,7 @@ export const getGeminiLLM = (temperature = 0.2) => {
   });
 };
 
+// @ts-ignore - Bypass library private method override check
 class CustomGoogleGenerativeAIEmbeddings extends GoogleGenerativeAIEmbeddings {
   override _convertToContent(text: string) {
     const cleanedText = this.stripNewLines ? text.replace(/\n/g, " ") : text;
