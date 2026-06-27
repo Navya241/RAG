@@ -1,0 +1,39 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+model User {
+  id        String       @id @default(uuid())
+  email     String       @unique
+  password  String
+  name      String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  sessions  RagSession[]
+}
+
+model RagSession {
+  id                  String   @id @default(uuid())
+  userId              String
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documentTitle       String?
+  documentText        String?
+  chunks              String? // JSON stringified array of chunks
+  embeddingsCount     Int      @default(0)
+  query               String?
+  context             String? // JSON stringified array of retrieved contexts { text, score }
+  output              String?
+  currentStep         String   @default("idle") // "idle" | "ingestion" | "retrieval" | "generation"
+  status              String   @default("paused") // "paused" | "complete"
+  chunkSize           Int      @default(500)
+  chunkOverlap        Int      @default(50)
+  kValue              Int      @default(3)
+  similarityThreshold Float    @default(0.5)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
